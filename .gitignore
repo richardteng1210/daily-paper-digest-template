@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# 環境變數與機密資訊
+.env
+
+# 本機測試輸出（dry-run HTML 預覽）
+output/
+
+# macOS
+.DS_Store

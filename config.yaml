@@ -1,0 +1,91 @@
+# ==============================================================================
+# Daily Paper Digest 設定檔
+# 你可以自由增減目標期刊、主題關鍵字，或開關各個學術資料庫來源。
+# ==============================================================================
+
+general:
+  # 查詢最近幾天的論文（建議 2~3 天，搭配去重機制可避免漏抓跨時區剛上架的文章）
+  lookback_days: 2
+  # 每封信最多顯示幾篇論文（避免信件過長）
+  max_articles: 30
+  # 沒有符合的新文章時，是否仍要寄送通知信
+  send_when_empty: false
+  # 摘要最大顯示字元數（超過會加上 "..."，設為 0 表示不截斷）
+  max_summary_chars: 650
+  # 去重紀錄保留天數（超過此天數的歷史紀錄會自動清除）
+  seen_retention_days: 90
+  # 郵件主旨前綴
+  subject_prefix: "Daily Paper Digest"
+  # 顯示於郵件標題與時區判斷（台灣時間為 Asia/Taipei）
+  timezone: "Asia/Taipei"
+
+# ------------------------------------------------------------------------------
+# 資料來源開關（可同時開啟多個來源，系統會自動依 DOI / 標題去重合併）
+# ------------------------------------------------------------------------------
+sources:
+  crossref:
+    enabled: true
+    # CrossRef 每個期刊／關鍵字最多抓取筆數
+    rows_per_query: 25
+  pubmed:
+    enabled: true
+    # PubMed 單次查詢最多回傳筆數
+    max_results: 50
+  europe_pmc:
+    enabled: true
+    page_size: 50
+  openalex:
+    enabled: true
+    per_page: 50
+
+# ------------------------------------------------------------------------------
+# 目標期刊白名單（建議填入期刊名稱與 ISSN，CrossRef 與 OpenAlex 支援 ISSN 精準查詢）
+# ------------------------------------------------------------------------------
+target_journals:
+  - name: "The Lancet Public Health"
+    issn: "2468-2667"
+  - name: "American Journal of Public Health"
+    issn: "1541-0048"
+  - name: "BMJ Global Health"
+    issn: "2059-7908"
+  - name: "JMIR Mental Health"
+    issn: "2368-7959"
+  - name: "Journal of Medical Internet Research"
+    issn: "1438-8871"
+  - name: "International Journal of Epidemiology"
+    issn: "1464-3685"
+  - name: "Preventive Medicine"
+    issn: "1096-0260"
+
+# ------------------------------------------------------------------------------
+# 關注主題與關鍵字（不分大小寫，會比對論文標題與摘要）
+# ------------------------------------------------------------------------------
+topics:
+  - "public health"
+  - "mental health"
+  - "social media"
+  - "epidemiology"
+  - "health policy"
+  - "preventive medicine"
+  - "infectious disease"
+  - "vaccine hesitancy"
+  - "environmental health"
+  - "health disparity"
+
+# ------------------------------------------------------------------------------
+# 過濾模式
+# - "or" : 符合「任一目標期刊」或「任一主題關鍵字」即納入（推薦，涵蓋面廣）
+# - "and": 必須「同時」刊登於目標期刊，且包含至少一個主題關鍵字（最精準）
+# ------------------------------------------------------------------------------
+filter_mode: "or"
+
+# ------------------------------------------------------------------------------
+# 排除關鍵字（標題包含這些詞彙的文章會被略過，例如勘誤、撤稿通知）
+# ------------------------------------------------------------------------------
+exclude_keywords:
+  - "erratum"
+  - "corrigendum"
+  - "retraction notice"
+  - "retracted:"
+  - "author correction"
+  - "publisher correction"

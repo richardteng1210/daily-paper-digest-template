@@ -1,0 +1,59 @@
+name: Daily Paper Digest
+
+on:
+  schedule:
+    # 每天 UTC 23:20 執行（相當於台灣時間每日早上 07:20）
+    - cron: "20 23 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "僅測試產出 HTML，不實際寄信與儲存去重紀錄"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Daily Paper Digest
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python -m src.main --dry-run --no-save
+          else
+            python -m src.main
+          fi
+
+      - name: Commit updated seen articles
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/seen_articles.json
+          if git diff --staged --quiet; then
+            echo "No changes to seen_articles.json"
+          else
+            git commit -m "chore: update seen articles cache"
+            git push
+          fi
